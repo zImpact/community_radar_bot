@@ -1,0 +1,36 @@
+version: "3"
+
+vars:
+  PYTHON: '{{.PYTHON | default "python"}}'
+
+tasks:
+  install:
+    desc: Install project with dev dependencies
+    cmds:
+      - '{{.PYTHON}} -m pip install -e ".[dev]"'
+
+  fmt:
+    desc: Format code and apply safe autofixes
+    cmds:
+      - '{{.PYTHON}} -m ruff format src'
+      - '{{.PYTHON}} -m ruff check src --fix'
+
+  lint:
+    desc: Run Ruff lint checks
+    cmds:
+      - '{{.PYTHON}} -m ruff check src'
+      - '{{.PYTHON}} -m flake8 src'
+      - '{{.PYTHON}} -m mypy src'
+      - '{{.PYTHON}} -m pyright'
+      - '{{.PYTHON}} -m vulture src'
+      - '{{.PYTHON}} -m codespell_lib --toml pyproject.toml .'
+
+  test:
+    desc: Run tests
+    cmds:
+      - '{{.PYTHON}} -m pytest'
+
+  run:
+    desc: Run bot locally with uvicorn
+    cmds:
+      - '{{.PYTHON}} -m uvicorn communityradarbot.main:app --reload'
